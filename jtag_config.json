@@ -1,9 +1,10 @@
 {
-  "xsct_path": "D:\\Xilinx2021\\Vitis\\2021.1\\bin\\xsct.bat",
-  "show_timestamp": false,
+  "xsct_path": "D:/Xilinx2021/Vitis/2021.1/bin/xsct.bat",
+  "tracex_path": "D:/Soft/TraceX_6.1/TraceX.exe",
+  "bin_tool_path": "C:/Users/Windows/AppData/Local/HHD Software/Hex Editor Neo/HexFrame.exe",
   "log_dir": "logs",
   "export_dir": "trx",
+  "show_timestamp": false,
   "theme": "litera",
-  "tracex_path": "D:/Soft/TraceX_6.1/TraceX.exe",
-  "bin_tool_path": "C:/Users/Windows/AppData/Local/HHD Software/Hex Editor Neo/HexFrame.exe"
+  "encoding": "gb2312"
 }

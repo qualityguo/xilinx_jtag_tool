@@ -53,7 +53,10 @@ DEFAULT_CONFIG = {
     "theme": "darkly",
     "tracex_path": "",
     "bin_tool_path": "",
+    "encoding": "utf-8",
 }
+
+ENCODINGS = ["utf-8", "gbk", "gb2312", "gb18030", "big5", "shift_jis", "euc-kr"]
 
 
 # ── Helpers ──
@@ -189,6 +192,15 @@ class SettingsDialog(ttk.Toplevel):
         self.theme_cb.grid(row=11, column=0, columnspan=2, sticky=tk.W, padx=(0, 5))
         self.theme_cb.bind("<<ComboboxSelected>>", self._on_theme_change)
 
+        # Row 12: encoding
+        ttk.Label(settings_inner, text="终端编码:").grid(
+            row=12, column=0, sticky=tk.W, pady=(10, 5))
+        self.encoding_var = tk.StringVar(value=self.config.get("encoding", "utf-8"))
+        self.encoding_cb = ttk.Combobox(
+            settings_inner, textvariable=self.encoding_var,
+            values=ENCODINGS, state="readonly", width=15)
+        self.encoding_cb.grid(row=13, column=0, columnspan=2, sticky=tk.W, padx=(0, 5))
+
         # Buttons
         btn_frame = ttk.Frame(main)
         btn_frame.pack(pady=(10, 0))
@@ -233,6 +245,7 @@ class SettingsDialog(ttk.Toplevel):
         self.config["log_dir"] = self.log_dir_var.get().strip() or "logs"
         self.config["export_dir"] = self.export_dir_var.get().strip() or "trx"
         self.config["theme"] = self.theme_var.get()
+        self.config["encoding"] = self.encoding_var.get()
         self.config["tracex_path"] = self.tracex_path_var.get().strip()
         self.config["bin_tool_path"] = self.bin_tool_var.get().strip()
         save_config(self.config)
@@ -247,9 +260,10 @@ class CoreProcess:
 
     CREATE_NO_WINDOW = 0x08000000
 
-    def __init__(self, core_id, platform, xsct_path, output_queue):
+    def __init__(self, core_id, platform, xsct_path, output_queue, encoding="utf-8"):
         self.core_id = core_id
         self.output_queue = output_queue
+        self.encoding = encoding
         self.proc = None
         self._thread = None
         self._socket_thread = None
@@ -314,7 +328,7 @@ class CoreProcess:
                 data = self._socket.recv(4096)
                 if not data:
                     break
-                text = data.decode('utf-8', errors='replace')
+                text = data.decode(self.encoding, errors='replace')
                 for line in text.splitlines():
                     if line.strip():
                         self._put(line)
@@ -907,7 +921,8 @@ class JTAGTerminalApp:
         try:
             for core_id in selected:
                 proc = CoreProcess(
-                    core_id, platform, xsct_path, self.output_queue)
+                    core_id, platform, xsct_path, self.output_queue,
+                    encoding=self.config.get("encoding", "utf-8"))
                 proc.start()
                 self.processes[core_id] = proc
                 started.append(core_id)
